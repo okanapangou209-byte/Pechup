@@ -7,35 +7,397 @@
 <title>Pech'Up — Trouve les bons mots</title>
 <style>
 :root{--bg:#0c0912;--panel:#171120;--panel2:#21172d;--pink:#f05bbd;--purple:#9b6cff;--text:#f8f3fc;--muted:#b9adc5;--line:#382a46}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#302044 0,transparent 38%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
-a{color:inherit;text-decoration:none}.wrap{width:min(1100px,92%);margin:auto}
-header{padding:20px 0;border-bottom:1px solid #ffffff14}.nav{display:flex;align-items:center;justify-content:space-between;gap:15px}.logo{font-size:25px;font-weight:800;letter-spacing:-1px}.logo span{color:var(--pink)}nav{display:flex;gap:22px;color:var(--muted);font-size:14px}nav a:hover{color:white}
-.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#2b2038;border:1px solid var(--line)}
-.hero{padding:72px 0 55px;display:grid;grid-template-columns:1.1fr .9fr;gap:38px;align-items:center}.eyebrow{color:#e9a0e1;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.04;margin:14px 0}.hero h1 span{background:linear-gradient(90deg,#bd91ff,#ff85cc);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:17px;max-width:590px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.preview{background:linear-gradient(145deg,#251832,#130f1b);border:1px solid #4b365d;border-radius:24px;padding:22px;box-shadow:0 20px 70px #0008}.preview-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:18px}.bubble{padding:13px 15px;border-radius:15px;margin:12px 0;max-width:85%;font-size:14px}.left{background:#30243c;color:#f7efff}.right{background:#713f82;margin-left:auto}.suggest{border:1px solid #68457c;background:#261a31;border-radius:15px;padding:15px;margin-top:18px}.suggest small{color:#e8a1e5}
-section{padding:48px 0}.section-head{text-align:center;margin:0 auto 28px;max-width:650px}.section-head h2{font-size:32px;margin:0 0 8px}.section-head p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.ico{font-size:25px}.card h3{margin:10px 0 5px}.card p{color:var(--muted);font-size:14px;margin:0}
-.tool{display:grid;grid-template-columns:1fr 1fr;gap:20px}.field{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#100c17;color:white;margin:8px 0 14px}.upload{border:1px dashed #76568e;border-radius:15px;padding:22px;text-align:center;background:#171020}.result{min-height:125px;background:#100c17;border:1px solid var(--line);border-radius:13px;padding:15px;color:var(--muted);white-space:pre-wrap}.tag{display:inline-block;background:#352341;color:#e9b4e8;border-radius:20px;padding:5px 10px;font-size:12px;margin:3px}
-.vip{background:linear-gradient(120deg,#281b3b,#321d38);border:1px solid #68446e;border-radius:22px;padding:30px;text-align:center}.price{font-size:34px;font-weight:800;margin:8px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#302044 0,transparent 38%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1100px,92%);margin:auto}
+header{padding:20px 0;border-bottom:1px solid #ffffff14}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--pink)}
+nav{display:flex;gap:22px;color:var(--muted);font-size:14px}
+nav a:hover{color:white}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:700;cursor:pointer}
+.btn.secondary{background:#2b2038;border:1px solid var(--line)}
+.hero{padding:65px 0 50px;display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}
+.eyebrow{color:#e9a0e1;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.04;margin:14px 0}
+h1 span{background:linear-gradient(90deg,#bd91ff,#ff85cc);background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:17px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.preview{background:linear-gradient(145deg,#251832,#130f1b);border:1px solid #4b365d;border-radius:24px;padding:22px;box-shadow:0 20px 70px #0008}
+.preview-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:18px}
+.bubble{padding:13px 15px;border-radius:15px;margin:12px 0;max-width:85%;font-size:14px}
+.left{background:#30243c;color:#f7efff}
+.right{background:#713f82;margin-left:auto}
+.suggest{border:1px solid #68457c;background:#261a31;border-radius:15px;padding:15px;margin-top:18px}
+.suggest small{color:#e8a1e5}
+section{padding:45px 0}
+.section-head{text-align:center;margin:0 auto 28px;max-width:650px}
+.section-head h2{font-size:32px;margin:0 0 8px}
+.section-head p,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ico{font-size:25px}
+.card h3{margin:10px 0 5px}
+.card p{color:var(--muted);font-size:14px}
+.tool{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#100c17;color:white;margin:8px 0 14px}
+.upload{border:1px dashed #76568e;border-radius:15px;padding:22px;text-align:center;background:#171020}
+.result{min-height:110px;background:#100c17;border:1px solid var(--line);border-radius:13px;padding:15px;color:var(--muted);white-space:pre-wrap}
+.tag{display:inline-block;background:#352341;color:#e9b4e8;border-radius:20px;padding:5px 10px;font-size:12px;margin:3px}
+.vip{background:linear-gradient(120deg,#281b3b,#321d38);border:1px solid #68446e;border-radius:22px;padding:30px;text-align:center}
+.price{font-size:34px;font-weight:800;margin:8px}
 footer{border-top:1px solid #ffffff18;padding:25px 0;color:var(--muted);font-size:13px}
-@media(max-width:760px){nav{display:none}.hero,.tool{grid-template-columns:1fr}.hero{padding-top:48px}.grid{grid-template-columns:1fr}.preview{max-width:520px}.section-head h2{font-size:27px}}
+.account{display:none;background:var(--panel);border:1px solid #68446e;border-radius:18px;padding:22px;margin:25px auto}
+.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.plan{background:var(--panel2);border:1px solid var(--line);padding:15px;border-radius:14px}
+.notice{padding:14px;background:#21172d;border-radius:10px;margin:12px 0;color:var(--muted)}
+.status{color:#e9a0e1;font-size:14px}
+.hidden{display:none!important}
+@media(max-width:760px){
+ nav{display:none}
+ .hero,.tool,.authgrid{grid-template-columns:1fr}
+ .grid{grid-template-columns:1fr}
+ .plan-grid{grid-template-columns:1fr}
+ .hero{padding-top:45px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="#">pech<span>'</span>up</a><nav><a href="#outil">Analyse</a><a href="#generateur">Générateur</a><a href="#academie">Académie</a><a href="#vip">VIP</a></nav><a class="btn" href="#outil">Commencer</a></div></header>
+
+<header>
+<div class="wrap nav">
+<a class="logo" href="#">pech<span>'</span>up</a>
+<nav>
+<a href="#outil">Analyse</a>
+<a href="#generateur">Générateur</a>
+<a href="#academie">Académie</a>
+<a href="#vip">VIP</a>
+</nav>
+<button class="btn" onclick="openAccount()">Mon compte</button>
+</div>
+</header>
+
 <main>
 <div class="wrap hero">
-<div><div class="eyebrow">L'art de trouver les bons mots</div><h1>La bonne réponse,<br><span>au bon moment.</span></h1><p>Une conversation te bloque ? Pech'Up t'aide à trouver des réponses naturelles, drôles, romantiques ou audacieuses, sans perdre ta personnalité.</p><div class="actions"><a class="btn" href="#outil">Analyser une conversation</a><a class="btn secondary" href="#academie">Découvrir l'Académie</a></div><p><small>Deux essais gratuits prévus au lancement · Réservé aux personnes de 18 ans et plus.</small></p></div>
-<div class="preview"><div class="preview-top"><b>Exemple de conversation</b><span>APERÇU</span></div><div class="bubble left">Elle : « Tu fais quoi de beau ? »</div><div class="bubble right">Moi : « Je cherchais justement une bonne raison de sourire. »</div><div class="bubble left">Elle : « Ah oui ? Laquelle ? »</div><div class="suggest"><small>✦ IDÉE DE RÉPONSE</small><br><b>« Je crois que je viens de la trouver… mais je te laisse deviner. »</b></div></div>
+<div>
+<div class="eyebrow">L'art de trouver les bons mots</div>
+<h1>La bonne réponse,<br><span>au bon moment.</span></h1>
+<p>Une conversation te bloque ? Pech'Up t'aide à trouver des réponses naturelles, drôles, romantiques ou audacieuses, sans perdre ta personnalité.</p>
+<div class="actions">
+<a class="btn" href="#outil">Analyser une conversation</a>
+<a class="btn secondary" href="#academie">Découvrir l'Académie</a>
 </div>
-<section id="outil"><div class="wrap"><div class="section-head"><h2>Analyse ta conversation</h2><p>Ajoute une capture d'écran et choisis le ton que tu souhaites adopter.</p></div><div class="tool"><div class="card"><h3>① Ta capture d'écran</h3><div class="upload"><div style="font-size:30px">▧</div><label for="image">Choisir une image</label><input class="field" id="image" type="file" accept="image/*"><img id="previewImg" alt="Aperçu de la capture" style="display:none;max-width:100%;border-radius:10px"></div><label for="tone">Style de réponse</label><select class="field" id="tone"><option>Naturel</option><option>Romantique</option><option>Drôle</option><option>Séducteur</option><option>Mystérieux</option><option>Direct</option></select><button class="btn" onclick="demo()">Obtenir une idée de réponse</button></div><div class="card"><h3>② Ta suggestion</h3><p class="muted">La zone de résultat apparaîtra ici.</p><div class="result" id="result">En attendant la connexion de l'intelligence artificielle, tu peux tester la démonstration.</div><p class="muted"><small>Cette démonstration ne lit pas réellement le texte de l'image. L'analyse IA sera activée lors de la prochaine étape.</small></p></div></div></div></section>
-<section id="generateur"><div class="wrap"><div class="section-head"><h2>Générateur de messages</h2><p>Décris la situation et prépare un message adapté.</p></div><div class="card"><label for="situation">Décris brièvement la situation</label><textarea id="situation" class="field" rows="3" placeholder="Ex. : Je veux relancer une conversation après quelques jours..."></textarea><button class="btn" onclick="generate()">Générer une idée</button><div class="result" id="genResult" style="margin-top:14px">Ton idée de message apparaîtra ici.</div><small class="muted">Mode démonstration : le générateur IA sera connecté ultérieurement.</small></div></div></section>
-<section id="academie"><div class="wrap"><div class="section-head"><h2>L'Académie Pech'Up</h2><p>Développe ton aisance et apprends à mieux communiquer.</p></div><div class="grid"><article class="card"><div class="ico">💬</div><h3>Bien commencer</h3><p>Aborder quelqu'un avec naturel et lancer une conversation sans pression.</p></article><article class="card"><div class="ico">🧠</div><h3>Comprendre les échanges</h3><p>Repérer le ton d'une discussion et savoir quand poursuivre ou prendre du recul.</p></article><article class="card"><div class="ico">✨</div><h3>Confiance et authenticité</h3><p>Exprimer son intérêt avec respect, assurance et sincérité.</p></article></div></div></section>
-<section id="vip"><div class="wrap"><div class="vip"><div class="eyebrow">Espace premium</div><h2>Débloque toute l'expérience Pech'Up</h2><p class="muted">Plus d'analyses, des suggestions avancées et l'accès aux contenus premium.</p><div class="price">VIP</div><p>Tarifs à définir</p><span class="tag">MTN Mobile Money</span><span class="tag">Airtel Money</span><p><small class="muted">Paiements à connecter après validation des comptes marchands.</small></p><a class="btn" href="mailto:contact@pechup.com">Me tenir informé</a></div></div></section>
+<p><small>Réservé aux personnes de 18 ans et plus.</small></p>
+</div>
+<div class="preview">
+<div class="preview-top"><b>Exemple de conversation</b><span>APERÇU</span></div>
+<div class="bubble left">Elle : « Tu fais quoi de beau ? »</div>
+<div class="bubble right">Moi : « Je cherchais justement une bonne raison de sourire. »</div>
+<div class="bubble left">Elle : « Ah oui ? Laquelle ? »</div>
+<div class="suggest"><small>✦ IDÉE DE RÉPONSE</small><br><b>« Je crois que je viens de la trouver… mais je te laisse deviner. »</b></div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="account" id="accountPanel">
+<h2>Mon compte Pech'Up</h2>
+<p id="authStatus">Connecte-toi ou crée ton compte.</p>
+<div id="authForms">
+<div class="authgrid">
+<div>
+<h3>Créer un compte</h3>
+<input class="field" id="signupEmail" type="email" placeholder="Adresse e-mail">
+<input class="field" id="signupPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<button class="btn" onclick="signUp()">Créer mon compte</button>
+</div>
+<div>
+<h3>Se connecter</h3>
+<input class="field" id="loginEmail" type="email" placeholder="Adresse e-mail">
+<input class="field" id="loginPassword" type="password" placeholder="Mot de passe">
+<button class="btn" onclick="signIn()">Me connecter</button>
+</div>
+</div>
+</div>
+
+<div id="loggedArea" class="hidden">
+<p>Connecté avec : <b id="userEmail"></b></p>
+<h3>Mon abonnement</h3>
+<div id="subscriptionList" class="notice">Chargement...</div>
+<h3>Choisir une formule</h3>
+<div id="planList" class="plan-grid"></div>
+<div id="paymentForm" class="hidden">
+<h3>Paiement MTN Mobile Money</h3>
+<div class="notice">
+<b>Montant : <span id="paymentAmount"></span> FCFA</b><br>
+Code marchand : <b id="merchantCode"></b><br><br>
+1. Compose *105# sur ton téléphone.<br>
+2. Choisis « Payer avec MoMo ».<br>
+3. Entre le code marchand et le montant indiqué.<br>
+4. Confirme avec ton propre code PIN.<br>
+5. Reviens ici pour envoyer ton reçu.
+</div>
+<label for="transactionRef">Référence de transaction</label>
+<input class="field" id="transactionRef" placeholder="Référence du paiement">
+<label for="proofFile">Capture du reçu</label>
+<input class="field" id="proofFile" type="file" accept="image/*">
+<button class="btn" onclick="submitPayment()">Envoyer mon justificatif</button>
+</div>
+<p><button class="btn secondary" onclick="signOut()">Me déconnecter</button></p>
+</div>
+<p id="accountMessage" class="status"></p>
+</div>
+</div>
+
+<section id="outil">
+<div class="wrap">
+<div class="section-head">
+<h2>Analyse ta conversation</h2>
+<p>Ajoute une capture d'écran et choisis le ton souhaité.</p>
+</div>
+<div class="tool">
+<div class="card">
+<h3>① Ta capture d'écran</h3>
+<div class="upload">
+<label for="image">Choisir une image</label>
+<input class="field" id="image" type="file" accept="image/*">
+<img id="previewImg" alt="Aperçu" style="display:none;max-width:100%;border-radius:10px">
+</div>
+<label for="tone">Style de réponse</label>
+<select class="field" id="tone">
+<option>Naturel</option><option>Romantique</option><option>Drôle</option>
+<option>Séducteur</option><option>Mystérieux</option><option>Direct</option>
+</select>
+<button class="btn" onclick="demo()">Obtenir une idée de réponse</button>
+</div>
+<div class="card">
+<h3>② Ta suggestion</h3>
+<div class="result" id="result">La suggestion apparaîtra ici.</div>
+<p class="muted"><small>Mode démonstration : l'IA n'est pas encore connectée et ne lit pas réellement l'image.</small></p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="generateur">
+<div class="wrap">
+<div class="section-head"><h2>Générateur de messages</h2><p>Décris la situation et prépare un message adapté.</p></div>
+<div class="card">
+<label for="situation">Décris la situation</label>
+<textarea id="situation" class="field" rows="3" placeholder="Ex. : Je veux relancer une conversation..."></textarea>
+<button class="btn" onclick="generate()">Générer une idée</button>
+<div class="result" id="genResult" style="margin-top:14px">Ton idée apparaîtra ici.</div>
+<small class="muted">Mode démonstration : le générateur IA sera connecté ultérieurement.</small>
+</div>
+</div>
+</section>
+
+<section id="academie">
+<div class="wrap">
+<div class="section-head"><h2>L'Académie Pech'Up</h2><p>Développe ton aisance et apprends à mieux communiquer.</p></div>
+<div class="grid">
+<article class="card"><div class="ico">💬</div><h3>Bien commencer</h3><p>Aborder quelqu'un avec naturel et lancer une conversation sans pression.</p></article>
+<article class="card"><div class="ico">🧠</div><h3>Comprendre les échanges</h3><p>Repérer le ton d'une discussion et savoir quand poursuivre ou prendre du recul.</p></article>
+<article class="card"><div class="ico">✨</div><h3>Confiance et authenticité</h3><p>Exprimer son intérêt avec respect, assurance et sincérité.</p></article>
+</div>
+</div>
+</section>
+
+<section id="vip">
+<div class="wrap">
+<div class="vip">
+<div class="eyebrow">Espace premium</div>
+<h2>Débloque toute l'expérience Pech'Up</h2>
+<p class="muted">Plus d'analyses, des suggestions avancées et l'accès aux contenus premium.</p>
+<div class="price">VIP</div>
+<p>À partir de 1 000 FCFA</p>
+<span class="tag">MTN Mobile Money</span>
+<span class="tag">Airtel Money</span>
+<p><button class="btn" onclick="openAccount()">Choisir mon abonnement</button></p>
+</div>
+</div>
+</section>
 </main>
-<footer><div class="wrap">© Pech'Up — Projet en construction · Service destiné aux personnes de 18 ans et plus. Respect, consentement et confidentialité avant tout.</div></footer>
-<script>
-document.getElementById('image').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=document.getElementById('previewImg');img.src=URL.createObjectURL(f);img.style.display='block'});
-function demo(){const tone=document.getElementById('tone').value;const ideas={Naturel:"« Ah oui ? Raconte-moi un peu ta journée. »",Romantique:"« Je ne vais pas mentir, parler avec toi améliore ma journée. »",Drôle:"« J'allais justement répondre quelque chose d'intelligent… mais tu me déconcentres. »",Séducteur:"« Je pourrais te répondre simplement, mais j'aime bien te faire attendre un peu. »",Mystérieux:"« J'ai une réponse en tête, mais je ne suis pas sûr que tu sois prête à l'entendre. »",Direct:"« Ça me ferait plaisir de mieux te connaître. »"};document.getElementById('result').textContent="Suggestion de démonstration — ton "+tone+" :\n\n"+ideas[tone]+"\n\nÀ adapter à la conversation réelle."}
-function generate(){const s=document.getElementById('situation').value.trim();document.getElementById('genResult').textContent=s?"Exemple : « Je voulais reprendre notre discussion. Comment se passe ta journée ? »\n\nCette suggestion est générique. Le générateur IA personnalisé sera connecté ultérieurement.":"Décris d'abord la situation pour obtenir une idée."}
+
+<footer>
+<div class="wrap">© Pech'Up — Service destiné aux personnes de 18 ans et plus. Respect, consentement et confidentialité avant tout.</div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://mbcspolddoozbzctsbpj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_98tNF7DAgh2J_VoZoZLwMg_FmZBP7Sz';
+const MTN_MERCHANT_CODE = '471870';
+
+const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+let selectedPlan = null;
+let currentUser = null;
+const $ = id => document.getElementById(id);
+const message = t => $('accountMessage').textContent = t;
+
+window.openAccount = () => {
+ $('accountPanel').style.display='block';
+ $('accountPanel').scrollIntoView({behavior:'smooth'});
+};
+
+window.signUp = async () => {
+ const email=$('signupEmail').value.trim();
+ const password=$('signupPassword').value;
+ if(!email || password.length<6) return message('Entre un e-mail valide et un mot de passe de 6 caractères minimum.');
+ message('Création du compte...');
+ const {data,error}=await supabase.auth.signUp({email,password});
+ if(error) return message(error.message);
+ if(data.session) message('Compte créé avec succès.');
+ else message('Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription.');
+};
+
+window.signIn = async () => {
+ const email=$('loginEmail').value.trim();
+ const password=$('loginPassword').value;
+ message('Connexion...');
+ const {error}=await supabase.auth.signInWithPassword({email,password});
+ if(error) return message(error.message);
+ message('Connexion réussie.');
+};
+
+window.signOut = async () => {
+ const {error}=await supabase.auth.signOut();
+ if(error) return message(error.message);
+ message('Déconnexion effectuée.');
+};
+
+async function loadAccount(user) {
+ currentUser=user;
+ $('authForms').classList.add('hidden');
+ $('loggedArea').classList.remove('hidden');
+ $('userEmail').textContent=user.email;
+ $('authStatus').textContent='Bienvenue sur ton espace personnel.';
+ await loadPlans();
+ await loadSubscriptions();
+}
+
+async function loadPlans() {
+ const {data,error}=await supabase.from('plans')
+ .select('id,code,name,duration_days,price_xaf')
+ .eq('active',true).order('price_xaf');
+ if(error) return message('Erreur de chargement des formules : '+error.message);
+ $('planList').innerHTML='';
+ data.forEach(plan=>{
+  const card=document.createElement('div');
+  card.className='plan';
+  const h=document.createElement('h3');
+  h.textContent=plan.name+' — '+plan.duration_days+' jours';
+  const p=document.createElement('p');
+  p.textContent=plan.price_xaf.toLocaleString('fr-FR')+' FCFA';
+  const b=document.createElement('button');
+  b.className='btn';
+  b.textContent='Choisir cette formule';
+  b.onclick=()=>choosePlan(plan);
+  card.append(h,p,b);
+  $('planList').appendChild(card);
+ });
+}
+
+function choosePlan(plan) {
+ selectedPlan=plan;
+ $('paymentAmount').textContent=plan.price_xaf.toLocaleString('fr-FR');
+ $('merchantCode').textContent=MTN_MERCHANT_CODE;
+ $('paymentForm').classList.remove('hidden');
+ $('paymentForm').scrollIntoView({behavior:'smooth'});
+}
+
+async function loadSubscriptions() {
+ const {data,error}=await supabase.from('subscriptions')
+ .select('status,starts_at,ends_at,plan_id')
+ .eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error) {
+  $('subscriptionList').textContent='Impossible de charger les abonnements.';
+  return;
+ }
+ if(!data.length) {
+  $('subscriptionList').textContent='Tu n’as pas encore d’abonnement activé.';
+  return;
+ }
+ $('subscriptionList').innerHTML='';
+ data.forEach(s=>{
+  const p=document.createElement('p');
+  p.textContent=(s.status==='active'?'Actif':'Statut : '+s.status)+' — Fin : '+new Date(s.ends_at).toLocaleDateString('fr-FR');
+  $('subscriptionList').appendChild(p);
+ });
+}
+
+window.submitPayment = async () => {
+ if(!currentUser || !selectedPlan) return message('Connecte-toi et choisis une formule.');
+ const reference=$('transactionRef').value.trim();
+ const file=$('proofFile').files[0];
+ if(!reference || !file) return message('Ajoute la référence et la capture du reçu.');
+ if(!file.type.startsWith('image/')) return message('Le justificatif doit être une image.');
+ if(file.size>5*1024*1024) return message('La capture doit faire moins de 5 Mo.');
+
+ message('Envoi du justificatif...');
+ const filename=crypto.randomUUID()+'.'+(file.name.split('.').pop()||'jpg');
+ const path=currentUser.id+'/'+filename;
+ const upload=await supabase.storage.from('payment-proofs').upload(path,file);
+ if(upload.error) return message('Erreur de stockage : '+upload.error.message);
+ const {error}=await supabase.from('payment_requests').insert({
+  user_id:currentUser.id,
+  plan_id:selectedPlan.id,
+  amount_xaf:selectedPlan.price_xaf,
+  transaction_reference:reference,
+  proof_path:path
+ });
+ if(error) return message('Erreur lors de la demande : '+error.message);
+ message('Demande envoyée. Ton paiement doit être vérifié avant activation de ton abonnement.');
+ $('transactionRef').value='';
+ $('proofFile').value='';
+};
+
+supabase.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user) {
+  loadAccount(session.user);
+ } else {
+  currentUser=null;
+  $('authForms').classList.remove('hidden');
+  $('loggedArea').classList.add('hidden');
+  $('authStatus').textContent='Connecte-toi ou crée ton compte.';
+ }
+});
+
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user) await loadAccount(session.user);
 </script>
-</body></html>
+
+<script>
+document.getElementById('image').addEventListener('change',e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ const img=document.getElementById('previewImg');
+ img.src=URL.createObjectURL(f);
+ img.style.display='block';
+});
+
+function demo(){
+ const tone=document.getElementById('tone').value;
+ const ideas={
+ Naturel:"« Ah oui ? Raconte-moi un peu ta journée. »",
+ Romantique:"« Je ne vais pas mentir, parler avec toi améliore ma journée. »",
+ Drôle:"« J'allais justement répondre quelque chose d'intelligent… mais tu me déconcentres. »",
+ Séducteur:"« Je pourrais te répondre simplement, mais j'aime bien te faire attendre un peu. »",
+ Mystérieux:"« J'ai une réponse en tête, mais je ne suis pas sûr que tu sois prête à l'entendre. »",
+ Direct:"« Ça me ferait plaisir de mieux te connaître. »"
+ };
+ document.getElementById('result').textContent='Suggestion de démonstration — ton '+tone+' :\n\n'+ideas[tone]+'\n\nÀ adapter à la conversation réelle.';
+}
+
+function generate(){
+ const s=document.getElementById('situation').value.trim();
+ document.getElementById('genResult').textContent=s
+ ?'Exemple : « Je voulais reprendre notre discussion. Comment se passe ta journée ? »\n\nCette suggestion est générique.'
+ :'Décris d’abord la situation pour obtenir une idée.';
+}
+</script>
+</body>
+</html>
