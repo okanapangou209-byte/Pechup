@@ -1,247 +1,208 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Pech'Up — trouve les bons mots à partir d'une capture de conversation.">
-<meta name="theme-color" content="#0c0912">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pech'Up — Trouve les bons mots</title>
+<script src="https://jsdelivr.net"></script>
 <style>
-:root{--bg:#0c0912;--panel:#171120;--pink:#f05bbd;--purple:#9b6cff;--text:#f8f3fc;--muted:#b9adc5;--line:#382a46}
+:root{--bg:#0c0b12;--card:#171421;--purple:#8b5cf6;--pink:#ec4899;--text:#fff;--muted:#aaa3b8}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 80% 0%,#302044 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 Arial,sans-serif}
-.wrap{width:min(1000px,92%);margin:auto}
-header{background:#0c0912ed;border-bottom:1px solid #ffffff18}
-.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:25px;font-weight:800;color:white;text-decoration:none}
-.logo span{color:var(--pink)}
-.hero{text-align:center;padding:50px 0 30px}
-.eyebrow{color:#e9a0e1;font-weight:bold;font-size:12px;letter-spacing:2px}
-h1{font-size:clamp(36px,6vw,58px);line-height:1.08;margin:12px 0}
-h1 span{background:linear-gradient(90deg,#bd91ff,#ff85cc);background-clip:text;color:transparent}
-.muted{color:var(--muted);font-size:14px}
-.hero p{max-width:650px;margin:14px auto;color:var(--muted)}
-.workspace{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-bottom:50px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:22px;min-width:0}
-.card h2{font-size:20px;margin:0 0 5px}
-.upload{margin:18px 0;border:1px dashed #76568e;border-radius:15px;padding:22px;text-align:center;background:#171020;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.upload.drag{border-color:var(--pink);background:#251832}
-.upload-icon{font-size:34px}
-.upload input{max-width:100%;font-size:13px;color:var(--muted)}
-.preview{display:none;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px}
-.field{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#100c17;color:white;margin:8px 0 15px}
-label{font-size:14px;font-weight:bold}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:bold;width:100%;cursor:pointer}
-.btn:disabled{opacity:.55;cursor:wait}
-.secondary{width:auto;background:#2b2038;border:1px solid var(--line);padding:9px 13px}
-.status{min-height:24px;color:#e9a0e1;font-size:13px}
-.result-area{display:grid;gap:12px;margin-top:17px}
-.empty{border:1px dashed var(--line);border-radius:13px;padding:25px 16px;text-align:center;color:var(--muted);font-size:14px}
-.answer{background:#100c17;border:1px solid var(--line);border-radius:13px;padding:15px}
-.answer-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.answer-top strong{font-size:13px;color:#e9a0e1}
-.answer p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.copy{border:1px solid #68457c;background:#261a31;color:white;border-radius:8px;padding:7px 10px}
-.privacy{font-size:12px;color:var(--muted);margin-top:18px}
-footer{text-align:center;border-top:1px solid #ffffff18;padding:22px;color:var(--muted);font-size:12px}
-@media(max-width:720px){.hero{padding:35px 0 22px}.workspace{grid-template-columns:1fr}.card{padding:17px}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px;text-align:center;font-size:25px;font-weight:bold;background:#100e19}
+header span{color:var(--pink)}
+main{width:min(92%,620px);margin:35px auto}
+h1{text-align:center;font-size:28px}
+.intro{text-align:center;color:var(--muted);line-height:1.6}
+.card{background:var(--card);border:1px solid #30263e;border-radius:18px;padding:22px;margin-top:25px}
+.upload{border:2px dashed var(--purple);border-radius:14px;padding:30px 15px;text-align:center;cursor:pointer}
+.upload p{color:var(--muted)}
+input[type=file]{display:none}
+input[type=email],input[type=password]{width:100%;padding:13px;margin-bottom:12px;border-radius:10px;border:1px solid #49365e;background:#211c2d;color:white;font-size:15px}
+#preview{display:none;width:100%;max-height:350px;object-fit:contain;border-radius:12px;margin-top:15px}
+label{display:block;margin:20px 0 10px;font-weight:bold}
+select{width:100%;padding:14px;background:#211c2d;color:white;border:1px solid #49365e;border-radius:10px;font-size:15px}
+button{border:0;border-radius:10px;padding:14px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{width:100%;margin-top:15px;color:white;background:linear-gradient(110deg,var(--purple),var(--pink))}
+.secondary{background:#30263e;color:white;margin-top:12px}
+.result{display:none;margin-top:22px}
+.answer{background:#211c2d;border:1px solid #49365e;border-radius:12px;padding:15px;margin-top:12px;line-height:1.5}
+.answer button{margin-top:10px;background:var(--purple);color:white}
+#status{text-align:center;color:var(--muted);margin-top:15px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="wrap nav">
-<a class="logo" href="#accueil">pech<span>'</span>up</a>
-<span class="muted">L'art de trouver les bons mots</span>
-</div></header>
+<header>Pech'<span>Up</span></header>
+<main>
+  <h1>Trouve les bons mots.</h1>
+  <p class="intro">Envoie une capture de votre conversation. Pech'Up t'aidera à trouver la bonne réponse.</p>
 
-<main id="accueil" class="wrap">
-<section class="hero">
-<div class="eyebrow">PECH'UP — VERSION ESSENTIELLE</div>
-<h1>La bonne réponse,<br><span>au bon moment.</span></h1>
-<p>Importe une capture de ta conversation, choisis le ton qui te ressemble et prépare une réponse adaptée.</p>
-</section>
+  <section class="card" id="authBox">
+    <h3 style="margin-top:0">Connexion / Inscription</h3>
+    <input type="email" id="email" placeholder="Ton adresse email">
+    <input type="password" id="password" placeholder="Mot de passe (6 caractères min)">
+    <button class="primary" id="loginBtn">Se connecter</button>
+    <button class="secondary" id="signupBtn" style="width:100%">Créer un compte</button>
+    <p id="authMsg" style="color:#ec4899;text-align:center;margin-top:12px;"></p>
+  </section>
 
-<section class="workspace">
-<div class="card">
-<h2>① Ta capture d'écran</h2>
-<p class="muted">WhatsApp, Instagram, Messenger ou autre.</p>
+  <div id="userBar" style="display:none;text-align:right;margin-top:15px;">
+    <span id="userEmail" style="color:var(--muted);font-size:13px;margin-right:10px;"></span>
+    <button class="secondary" id="logoutBtn" style="padding:8px 12px;font-size:13px;margin-top:0;">Déconnexion</button>
+  </div>
 
-<div class="upload" id="dropZone">
-<div class="upload-icon">▧</div>
-<strong id="uploadTitle">Ajoute ta capture ici</strong>
-<span class="muted">JPG, PNG ou WEBP — 5 Mo maximum</span>
-<input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp">
-<img id="imagePreview" class="preview" alt="Aperçu de la capture">
-<button type="button" class="btn secondary" id="removeImage" hidden>Retirer l'image</button>
-</div>
+  <section class="card" id="appCard" style="display:none;">
+    <label>Ta capture d'écran</label>
+    <label class="upload" for="imageInput">
+      <div style="font-size:35px">📸</div>
+      <strong>Choisir une capture d'écran</strong>
+      <p>JPG, PNG ou WEBP — maximum 5 Mo</p>
+    </label>
+    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+    <img id="preview" alt="Aperçu de la capture">
+    <button class="secondary" id="removeButton" style="display:none">Supprimer la capture</button>
 
-<label for="tone">Quel ton souhaites-tu ?</label>
-<select id="tone" class="field">
-<option>Naturel</option>
-<option>Romantique</option>
-<option>Séducteur</option>
-<option>Drôle</option>
-<option>Mystérieux</option>
-<option>Direct</option>
-</select>
+    <label for="tone">Quel ton veux-tu adopter ?</label>
+    <select id="tone">
+      <option value="Naturel">Naturel</option>
+      <option value="Romantique">Romantique</option>
+      <option value="Séducteur">Séducteur</option>
+      <option value="Drôle">Drôle</option>
+      <option value="Mystérieux">Mystérieux</option>
+      <option value="Direct">Direct</option>
+    </select>
 
-<button class="btn" id="analyzeButton">Analyser ma conversation</button>
-<p class="status" id="status" role="status" aria-live="polite"></p>
-<p class="privacy">Évite les captures contenant des mots de passe, coordonnées bancaires ou informations privées inutiles.</p>
-</div>
+    <button class="primary" id="analyzeButton">Analyser ma conversation</button>
+    <p id="status"></p>
 
-<div class="card">
-<h2>② Tes suggestions</h2>
-<p class="muted">Trois propositions adaptées à ta conversation.</p>
-<div id="results" class="result-area">
-<div class="empty">Tes propositions apparaîtront ici après l'analyse.</div>
-</div>
-</div>
-</section>
+    <div class="result" id="result">
+      <h3>Voici tes suggestions :</h3>
+      <div id="answers"></div>
+    </div>
+  </section>
 </main>
-
-<footer>© Pech'Up — Réservé aux personnes de 18 ans et plus.</footer>
+<footer>© 2026 Pech'Up — Trouve les bons mots.</footer>
 
 <script>
-(() => {
-'use strict';
+const supabaseClient = supabase.createClient(
+  "https://mbcspolddoozbzctsbpj.supabase.co",
+  "sb_publishable_98tNF7DAgh2J_VoZoZLwMg_FmZBP7Sz"
+);
 
-const $ = id => document.getElementById(id);
-const MAX_SIZE = 5 * 1024 * 1024;
-const TYPES = ['image/jpeg','image/png','image/webp'];
+const authBox = document.getElementById("authBox");
+const appCard = document.getElementById("appCard");
+const userBar = document.getElementById("userBar");
+const authMsg = document.getElementById("authMsg");
 
-let selectedFile = null;
-let previewUrl = null;
-
-function message(text){
-  $('status').textContent = text;
-}
-
-function clearImage(){
-  selectedFile = null;
-  $('imageInput').value = '';
-
-  if(previewUrl){
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
+function updateUI(user) {
+  if (user) {
+    authBox.style.display = "none";
+    appCard.style.display = "block";
+    userBar.style.display = "block";
+    document.getElementById("userEmail").textContent = user.email;
+  } else {
+    authBox.style.display = "block";
+    appCard.style.display = "none";
+    userBar.style.display = "none";
   }
-
-  $('imagePreview').removeAttribute('src');
-  $('imagePreview').style.display = 'none';
-  $('uploadTitle').textContent = 'Ajoute ta capture ici';
-  $('removeImage').hidden = true;
 }
 
-function useFile(file){
-  if(!file) return;
+supabaseClient.auth.getSession().then(({ data }) => updateUI(data.session?.user));
+supabaseClient.auth.onAuthStateChange((_event, session) => updateUI(session?.user));
 
-  if(!TYPES.includes(file.type)){
-    message('Format non accepté. Choisis JPG, PNG ou WEBP.');
+document.getElementById("signupBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  authMsg.textContent = "Création du compte...";
+  const { error } = await supabaseClient.auth.signUp({ email, password });
+  authMsg.textContent = error ? "Erreur : " + error.message : "Compte créé ! Tu es connecté.";
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  authMsg.textContent = "Connexion...";
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  authMsg.textContent = error ? "Erreur : " + error.message : "";
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+});
+
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const removeButton = document.getElementById("removeButton");
+const analyzeButton = document.getElementById("analyzeButton");
+const statusText = document.getElementById("status");
+const result = document.getElementById("result");
+let selectedImage = null;
+
+imageInput.addEventListener("change", function() {
+  const file = this.files[0];
+  if (!file) return;
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    statusText.textContent = "Format d'image non accepté.";
+    this.value = "";
     return;
   }
-
-  if(file.size > MAX_SIZE){
-    message('Image trop volumineuse. Maximum : 5 Mo.');
+  if (file.size > 5 * 1024 * 1024) {
+    statusText.textContent = "Image trop volumineuse. Maximum 5 Mo.";
+    this.value = "";
     return;
   }
+  selectedImage = file;
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+  removeButton.style.display = "inline-block";
+  statusText.textContent = "";
+  result.style.display = "none";
+});
 
-  if(previewUrl) URL.revokeObjectURL(previewUrl);
+removeButton.addEventListener("click", function() {
+  selectedImage = null;
+  imageInput.value = "";
+  preview.removeAttribute("src");
+  preview.style.display = "none";
+  removeButton.style.display = "none";
+  result.style.display = "none";
+  statusText.textContent = "Capture supprimée.";
+});
 
-  selectedFile = file;
-  previewUrl = URL.createObjectURL(file);
+analyzeButton.addEventListener("click", function() {
+  if (!selectedImage) {
+    statusText.textContent = "Choisis d'abord une capture d'écran.";
+    return;
+  }
+  result.style.display = "none";
+  statusText.textContent = "Capture prête. Le moteur d'intelligence artificielle doit encore être connecté.";
+});
 
-  $('imagePreview').src = previewUrl;
-  $('imagePreview').style.display = 'block';
-  $('uploadTitle').textContent = file.name;
-  $('removeImage').hidden = false;
-
-  message('Capture ajoutée. Tu peux lancer l’analyse.');
-
-  $('results').innerHTML =
-    '<div class="empty">Capture prête pour l’analyse.</div>';
-}
-
-function showAnswers(answers){
-  const target = $('results');
-  target.replaceChildren();
-
-  answers.slice(0,3).forEach((answer,index)=>{
-    const article = document.createElement('article');
-    article.className = 'answer';
-
-    const top = document.createElement('div');
-    top.className = 'answer-top';
-
-    const label = document.createElement('strong');
-    label.textContent = 'PROPOSITION ' + (index+1);
-
-    const copy = document.createElement('button');
-    copy.className = 'copy';
-    copy.type = 'button';
-    copy.textContent = 'Copier';
-
-    copy.addEventListener('click',async()=>{
-      try{
-        await navigator.clipboard.writeText(answer);
-        copy.textContent = 'Copié ✓';
-      }catch(error){
-        message('Copie indisponible sur ce navigateur.');
+function showAnswers(suggestions) {
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+  suggestions.slice(0, 3).forEach((suggestion) => {
+    const item = document.createElement("div");
+    item.className = "answer";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = suggestion;
+    const copyButton = document.createElement("button");
+    copyButton.textContent = "Copier la réponse";
+    copyButton.addEventListener("click", async function() {
+      try {
+        await navigator.clipboard.writeText(suggestion);
+        copyButton.textContent = "Copié !";
+      } catch {
+        copyButton.textContent = "Copie impossible";
       }
     });
-
-    const p = document.createElement('p');
-    p.textContent = answer;
-
-    top.append(label,copy);
-    article.append(top,p);
-    target.append(article);
+    item.appendChild(paragraph);
+    item.appendChild(copyButton);
+    answers.appendChild(item);
   });
+  result.style.display = "block";
 }
-
-async function analyze(){
-  if(!selectedFile){
-    message('Ajoute d’abord une capture d’écran.');
-    return;
-  }
-
-  message('La capture est prête. Le moteur IA doit encore être connecté.');
-
-  // La connexion au véritable moteur IA sera ajoutée
-  // dans une prochaine étape via un serveur sécurisé.
-}
-
-$('imageInput').addEventListener('change',event=>{
-  useFile(event.target.files[0]);
-});
-
-$('removeImage').addEventListener('click',()=>{
-  clearImage();
-  message('Capture retirée.');
-});
-
-$('analyzeButton').addEventListener('click',analyze);
-
-const zone = $('dropZone');
-
-['dragenter','dragover'].forEach(type=>{
-  zone.addEventListener(type,event=>{
-    event.preventDefault();
-    zone.classList.add('drag');
-  });
-});
-
-['dragleave','drop'].forEach(type=>{
-  zone.addEventListener(type,event=>{
-    event.preventDefault();
-    zone.classList.remove('drag');
-  });
-});
-
-zone.addEventListener('drop',event=>{
-  useFile(event.dataTransfer.files[0]);
-});
-
-})();
 </script>
 </body>
 </html>
