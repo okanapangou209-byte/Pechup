@@ -60,4 +60,52 @@ function setBusy(button,on,label){if(!button)return;button.disabled=on;if(on){bu
 function updateHeader(user){$('accountButton').textContent=user?(user.user_metadata?.full_name||user.email||'Mon compte'):'Connexion';}
 function resetAccount(){currentUser=null;accountLoadedFor=null;$('authForms').classList.remove('hidden');$('loggedArea').classList.add('hidden');$('authStatus').textContent='Connecte-toi ou crée ton compte.';updateHeader(null);}
 async function loadPlans(){const target=$('planList');target.textContent='Chargement des formules…';const {data,error}=await supabase.from('plans').select('id,code,name,duration_days,price_xaf').eq('active',true).order('price_xaf');if(error){target.textContent='Impossible de charger les formules. Réessaie plus tard.';setMessage('Erreur de chargement des formules : '+error.message);return;}target.replaceChildren();if(!data?.length){target.textContent='Aucune formule disponible pour le moment.';return;}data.forEach(plan=>{const card=document.createElement('div');card.className='plan';const h=document.createElement('h3');h.textContent=(plan.name||plan.code||'Abonnement')+' — '+plan.duration_days+' jours';const p=document.createElement('p');p.textContent=Number(plan.price_xaf).toLocaleString('fr-FR')+' FCFA';const b=document.createElement('button');b.className='btn';b.textContent='Choisir cette formule';b.addEventListener('click',()=>choosePlan(plan));card.append(h,p,b);target.append(card);});}
-async function loadSubscriptions(user){const target=$('subscriptionList');target.textContent='Chargement…';const {data,error}=await supabase.from('subscriptions').select('status,starts_at,ends_at,plan_id').eq('user_id',user.id).order('created_at',{ascending:false});if(error){target.textContent='Impossible de charger les abonnements.';return;}if(!data?.length){target.textContent='Tu n’as pas encore d’abonnement activé.';return;}target.replace
+async function loadSubscriptions(user){
+ const target=$('subscriptionList'); target.textContent='Chargement…';
+ const {data,error}=await supabase.from('subscriptions').select('status,starts_at,ends_at,plan_id').eq('user_id',user.id).order('created_at',{ascending:false});
+ if(error){target.textContent='Impossible de charger les abonnements.';return;}
+ if(!data||!data.length){target.textContent='Tu n’as pas encore d’abonnement activé.';return;}
+ target.replaceChildren(); data.forEach(item=>{const p=document.createElement('p');p.textContent='Statut : '+(item.status||'En attente')+(item.ends_at?' — Fin : '+new Date(item.ends_at).toLocaleDateString('fr-FR'):'');target.append(p);});
+}
+async function choosePlan(plan){
+ if(!currentUser){showAccount();setMessage('Connecte-toi pour choisir un abonnement.');return;}
+ selectedPlan=plan; $('paymentAmount').textContent=Number(plan.price_xaf).toLocaleString('fr-FR'); $('paymentForm').classList.remove('hidden'); $('paymentForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function sendProof(){
+ if(!currentUser||!selectedPlan){setMessage('Connecte-toi et choisis une formule.');return;}
+ const ref=$('transactionRef').value.trim(), file=$('proofFile').files[0];
+ if(!ref||!file){setMessage('Ajoute la référence et la capture du reçu.');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){setMessage('Image non valide : JPG, PNG ou WEBP, 5 Mo maximum.');return;}
+ const btn=$('paymentButton');setBusy(btn,true,'Envoi…');
+ try{
+  const path=currentUser.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const {error:upErr}=await supabase.storage.from('payment-proofs').upload(path,file,{contentType:file.type,upsert:false});
+  if(upErr)throw upErr;
+  const {error:dbErr}=await supabase.from('payment_requests').insert({user_id:currentUser.id,plan_id:selectedPlan.id,amount_xaf:selectedPlan.price_xaf,transaction_reference:ref,proof_path:path});
+  if(dbErr)throw dbErr;
+  setMessage('Justificatif envoyé. Ton abonnement sera activé après vérification du paiement.');$('transactionRef').value='';$('proofFile').value='';
+ }catch(e){setMessage('Échec de l’envoi : '+(e.message||'erreur inconnue')+'. Vérifie ta connexion et réessaie.');}
+ finally{setBusy(btn,false);}
+}
+async function refreshUser(user){
+ currentUser=user; updateHeader(user); $('authForms').classList.add('hidden'); $('loggedArea').classList.remove('hidden'); $('userEmail').textContent=user.email||user.user_metadata?.full_name||'Compte connecté'; $('authStatus').textContent='Connexion réussie.';
+ if(accountLoadedFor!==user.id){accountLoadedFor=user.id;await Promise.all([loadPlans(),loadSubscriptions(user)]);}
+}
+function openLesson(key){
+ const lessons={
+  start:['Bien commencer','Une bonne conversation commence simplement. Observe le contexte, rebondis sur un détail réel et pose une question ouverte. Évite les phrases copiées-collées et laisse à l’autre personne la liberté de répondre.'],
+  exchange:['Comprendre les échanges','Regarde le ton, la régularité et la réciprocité. Une réponse courte ne signifie pas toujours un désintérêt : considère l’ensemble de l’échange. Si la personne ne relance jamais, prends du recul sans insister.'],
+  confidence:['Confiance et authenticité','Exprime ton intérêt clairement, sans jouer un rôle. Reste respectueux, accepte les limites et ne confonds pas assurance et pression. Une conversation saine repose sur le consentement et la réciprocité.']
+ };
+ const lesson=lessons[key];if(!lesson)return;$('lessonTitle').textContent=lesson[0];$('lessonBody').textContent=lesson[1];$('lessonModal').classList.add('show');
+}
+function init(){
+ $('accountButton').addEventListener('click',showAccount);
+ $('menuButton').addEventListener('click',()=>{$('mainNav').classList.toggle('open');});
+ document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>$('mainNav').classList.remove('open')));
+ $('vipButton').addEventListener('click',()=>{showAccount();if(currentUser){$('planList').scrollIntoView({behavior:'smooth',block:'center'});}else setMessage('Connecte-toi pour choisir ton abonnement VIP.');});
+ document.querySelectorAll('[data-lesson]').forEach(b=>b.addEventListener('click',()=>openLesson(b.dataset.lesson)));
+ $('closeLesson').addEventListener('click',()=>$('lessonModal').classList.remove('show'));
+ $('lessonModal').addEventListener('click',e=>{if(e.target===$('lessonModal'))$('lessonModal').classList.remove('show');});
+ $('googleButton').addEventListener('click',async()=>{try{if(!supabase)throw new Error('Service de connexion indisponible. Recharge la page.');const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://okanapangou209-byte.github.io/Pechup/'}});if(error)throw error;}catch(e){setMessage('Connexion Google : '+e.message);}});
+ $('signupButton').addEventListener('click',async()=>{const
