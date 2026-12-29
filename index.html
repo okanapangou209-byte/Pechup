@@ -3,217 +3,482 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pech'Up — Trouve les bons mots</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0c0b12;--card:#171421;--purple:#8b5cf6;--pink:#ec4899;--text:#fff;--muted:#aaa3b8}
+:root{--bg:#0c0b12;--card:#171421;--purple:#8b5cf6;--pink:#ec4899;--text:#fff;--muted:#aaa3b8;--line:#30263e}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-header{padding:22px;text-align:center;font-size:25px;font-weight:bold;background:#100e19}
-header span{color:var(--pink)}
-main{width:min(92%,620px);margin:35px auto}
-h1{text-align:center;font-size:28px}
-.intro{text-align:center;color:var(--muted);line-height:1.6}
-.card{background:var(--card);border:1px solid #30263e;border-radius:18px;padding:22px;margin-top:25px}
-.upload{border:2px dashed var(--purple);border-radius:14px;padding:30px 15px;text-align:center;cursor:pointer}
-.upload p{color:var(--muted)}
-input[type=file]{display:none}
-input[type=email],input[type=password]{width:100%;padding:13px;margin-bottom:12px;border-radius:10px;border:1px solid #49365e;background:#211c2d;color:white;font-size:15px}
-#preview{display:none;width:100%;max-height:350px;object-fit:contain;border-radius:12px;margin-top:15px}
-label{display:block;margin:20px 0 10px;font-weight:bold}
-select{width:100%;padding:14px;background:#211c2d;color:white;border:1px solid #49365e;border-radius:10px;font-size:15px}
-button{border:0;border-radius:10px;padding:14px 18px;font-size:15px;font-weight:bold;cursor:pointer}
-.primary{width:100%;margin-top:15px;color:white;background:linear-gradient(110deg,var(--purple),var(--pink))}
-.secondary{background:#30263e;color:white;margin-top:12px}
-.result{display:none;margin-top:22px}
-.answer{background:#211c2d;border:1px solid #49365e;border-radius:12px;padding:15px;margin-top:12px;line-height:1.5}
-.answer button{margin-top:10px;background:var(--purple);color:white}
-#status{text-align:center;color:var(--muted);margin-top:15px}
-footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:#100e19;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.logo{font-size:24px;font-weight:bold}.logo span{color:var(--pink)}
+button{border:0;border-radius:10px;padding:13px 17px;font-weight:bold;cursor:pointer;color:white}
+.primary{background:linear-gradient(110deg,var(--purple),var(--pink))}
+.secondary{background:#30263e}
+button:disabled{opacity:.5}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#100e19}
+nav button{white-space:nowrap;background:#211c2d;font-size:13px;padding:10px 13px}
+nav button.active{background:var(--purple)}
+main{width:min(94%,850px);margin:25px auto 60px}
+h1{font-size:29px}h2{font-size:22px}
+p{line-height:1.6}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;margin:16px 0}
+.page{display:none}.page.active{display:block}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 14px;border-radius:10px;border:1px solid #49365e;background:#211c2d;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;margin-top:12px;font-weight:bold}
+.full{width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.price{font-size:26px;font-weight:bold;color:#d5baff}
+.upload{display:block;border:2px dashed var(--purple);padding:25px;text-align:center;border-radius:13px;cursor:pointer}
+#preview{display:none;width:100%;max-height:330px;object-fit:contain;margin-top:12px;border-radius:12px}
+.answer{background:#211c2d;padding:15px;border-radius:12px;margin:12px 0;line-height:1.6}
+.answer button{margin-top:8px;background:var(--purple)}
+.status{margin:12px 0;color:#d5baff;white-space:pre-wrap}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:500px){h1{font-size:25px}.card{padding:16px}}
 </style>
 </head>
 <body>
-<header>Pech'<span>Up</span></header>
+
+<header>
+  <div class="logo">Pech'<span>Up</span></div>
+  <button class="secondary" id="accountButton">Mon compte</button>
+</header>
+
+<nav id="navigation">
+  <button class="active" data-page="home">Accueil</button>
+  <button data-page="assistant">Assistant IA</button>
+  <button data-page="generator">Générateur</button>
+  <button data-page="academy">Académie</button>
+  <button data-page="vip">VIP</button>
+  <button data-page="account">Compte</button>
+  <button data-page="admin" id="adminNav" class="hidden">Administration</button>
+</nav>
+
 <main>
-  <h1>Trouve les bons mots.</h1>
-  <p class="intro">Envoie une capture de votre conversation. Pech'Up t'aidera à trouver la bonne réponse.</p>
 
-  <section class="card" id="authBox">
-    <h3 style="margin-top:0">Connexion / Inscription</h3>
-    <input type="email" id="email" placeholder="Ton adresse email">
-    <input type="password" id="password" placeholder="Mot de passe (6 caractères min)">
-    <button type="button" class="primary" id="loginBtn">Se connecter</button>
-    <button type="button" class="secondary" id="signupBtn" style="width:100%">Créer un compte</button>
-    <p id="authMsg" style="color:#ec4899;text-align:center;margin-top:12px;font-weight:bold;"></p>
-  </section>
-
-  <div id="userBar" style="display:none;text-align:right;margin-top:15px;">
-    <span id="userEmail" style="color:var(--muted);font-size:13px;margin-right:10px;"></span>
-    <button type="button" class="secondary" id="logoutBtn" style="padding:8px 12px;font-size:13px;margin-top:0;">Déconnexion</button>
+<section class="page active" id="home">
+  <div class="card">
+    <h1>Trouve les bons mots.</h1>
+    <p class="muted">Pech'Up t'aide à mieux communiquer, à comprendre les conversations et à trouver les réponses adaptées à chaque situation.</p>
+    <button class="primary full" onclick="showPage('assistant')">Analyser une conversation</button>
+    <button class="secondary full" onclick="showPage('generator')">Générer un message</button>
   </div>
+  <h2>Découvre Pech'Up</h2>
+  <div class="grid">
+    <div class="card"><h3>Assistant intelligent</h3><p class="muted">Analyse tes captures et propose des réponses adaptées.</p></div>
+    <div class="card"><h3>Générateur</h3><p class="muted">Trouve les bons mots selon ton objectif.</p></div>
+    <div class="card"><h3>Académie</h3><p class="muted">Améliore ta communication.</p></div>
+    <div class="card"><h3>Espace VIP</h3><p class="muted">Accède aux formules Classique et Premium.</p></div>
+  </div>
+</section>
 
-  <section class="card" id="appCard" style="display:none;">
-    <label>Ta capture d'écran</label>
+<section class="page" id="auth">
+  <div class="card">
+    <h2>Bienvenue sur Pech'Up</h2>
+    <p class="muted">Connecte-toi ou crée ton compte utilisateur.</p>
+    <label>Adresse e-mail</label>
+    <input id="email" type="email" placeholder="Ton adresse e-mail">
+    <label>Mot de passe</label>
+    <input id="password" type="password" placeholder="6 caractères minimum">
+    <button class="primary full" id="loginBtn">Se connecter</button>
+    <button class="secondary full" id="signupBtn">Créer un compte utilisateur</button>
+    <button class="secondary full" id="googleBtn">Continuer avec Google</button>
+    <p class="status" id="authStatus"></p>
+    <p class="muted">Les comptes créés ici sont des comptes utilisateurs. Il n'existe pas d'inscription administrateur publique.</p>
+  </div>
+</section>
+
+<section class="page" id="assistant">
+  <h1>Assistant IA</h1>
+  <div class="card">
+    <p class="muted">Importe une capture de conversation. Pech'Up doit analyser son contenu et proposer trois réponses.</p>
     <label class="upload" for="imageInput">
-      <div style="font-size:35px">📸</div>
-      <strong>Choisir une capture d'écran</strong>
-      <p>JPG, PNG ou WEBP — maximum 5 Mo</p>
+      📸<br><strong>Choisir une capture d'écran</strong>
+      <p class="muted">JPG, PNG ou WEBP — maximum 5 Mo</p>
     </label>
-    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+    <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
     <img id="preview" alt="Aperçu de la capture">
-    <button type="button" class="secondary" id="removeButton" style="display:none">Supprimer la capture</button>
-
-    <label for="tone">Quel ton veux-tu adopter ?</label>
+    <label>Ton souhaité</label>
     <select id="tone">
-      <option value="Naturel">Naturel</option>
-      <option value="Romantique">Romantique</option>
-      <option value="Séducteur">Séducteur</option>
-      <option value="Drôle">Drôle</option>
-      <option value="Mystérieux">Mystérieux</option>
-      <option value="Direct">Direct</option>
+      <option>Naturel</option><option>Romantique</option>
+      <option>Séducteur</option><option>Drôle</option>
+      <option>Mystérieux</option><option>Direct</option>
+      <option>Détaché</option><option>Confiant</option>
     </select>
+    <button class="primary full" id="analyzeBtn">Analyser ma conversation</button>
+    <p class="status" id="aiStatus"></p>
+    <div id="aiResults"></div>
+  </div>
+</section>
 
-    <button type="button" class="primary" id="analyzeButton">Analyser ma conversation</button>
-    <p id="status"></p>
+<section class="page" id="generator">
+  <h1>Générateur de messages</h1>
+  <div class="card">
+    <label>Quelle est la situation ?</label>
+    <textarea id="situation" placeholder="Décris la situation ou le message auquel tu veux répondre..."></textarea>
+    <label>Quel est ton objectif ?</label>
+    <select id="objective">
+      <option>Répondre naturellement</option>
+      <option>Séduire</option>
+      <option>Faire rire</option>
+      <option>Relancer une conversation</option>
+      <option>Être direct</option>
+      <option>Rester mystérieux</option>
+      <option>Exprimer ses sentiments</option>
+    </select>
+    <label>Ton style</label>
+    <select id="generatorTone">
+      <option>Naturel</option><option>Confiant</option>
+      <option>Drôle</option><option>Romantique</option>
+      <option>Détaché</option><option>Mystérieux</option>
+    </select>
+    <button class="primary full" id="generateBtn">Générer mes propositions</button>
+    <p class="status" id="generatorStatus"></p>
+    <div id="generatorResults"></div>
+  </div>
+</section>
 
-    <div class="result" id="result">
-      <h3>Voici tes suggestions :</h3>
-      <div id="answers"></div>
-    </div>
-  </section>
+<section class="page" id="academy">
+  <h1>Académie Pech'Up</h1>
+  <div class="card"><h3>1. Savoir écouter</h3><p class="muted">Une bonne conversation commence par une attention réelle à ce que l'autre personne exprime.</p></div>
+  <div class="card"><h3>2. Éviter les réponses forcées</h3><p class="muted">Privilégie les réponses naturelles, adaptées au contexte et à ta personnalité.</p></div>
+  <div class="card"><h3>3. Bien relancer une conversation</h3><p class="muted">Pose des questions ouvertes et rebondis sur les éléments intéressants de la discussion.</p></div>
+  <div class="card"><h3>4. Développer sa confiance</h3><p class="muted">Exprime tes idées clairement, sans chercher à jouer un rôle.</p></div>
+</section>
+
+<section class="page" id="vip">
+  <h1>Les formules VIP</h1>
+  <p class="muted">Choisis la formule qui correspond à tes besoins.</p>
+  <div class="grid" id="plansContainer"></div>
+  <div class="card" id="paymentCard">
+    <h2>Demande de paiement Mobile Money</h2>
+    <p class="muted">Sélectionne une formule, effectue ton paiement puis transmets la référence et la preuve de transaction.</p>
+    <label>Formule choisie</label>
+    <select id="paymentPlan"></select>
+    <label>Référence de transaction</label>
+    <input id="transactionRef" placeholder="Référence MTN Mobile Money">
+    <label>Preuve de paiement (capture)</label>
+    <input id="paymentProof" type="file" accept="image/*">
+    <p class="muted">Le numéro marchand et les instructions de paiement doivent être configurés avant utilisation.</p>
+    <button class="primary full" id="paymentBtn">Envoyer ma demande</button>
+    <p class="status" id="paymentStatus"></p>
+  </div>
+</section>
+
+<section class="page" id="account">
+  <h1>Mon compte</h1>
+  <div class="card">
+    <p id="userEmail" class="muted">Tu n'es pas connecté.</p>
+    <p id="userRole"></p>
+    <p id="vipStatus" class="muted"></p>
+    <button class="primary full" id="accountLogin">Connexion / Inscription</button>
+    <button class="secondary full hidden" id="logoutBtn">Se déconnecter</button>
+  </div>
+</section>
+
+<section class="page" id="admin">
+  <h1>Administration</h1>
+  <div class="card">
+    <h2>Demandes de paiement</h2>
+    <p class="muted">Espace réservé au compte administrateur autorisé.</p>
+    <button class="primary full" id="refreshAdmin">Actualiser les demandes</button>
+    <div id="adminRequests"></div>
+    <p class="status" id="adminStatus"></p>
+  </div>
+</section>
+
 </main>
 <footer>© 2026 Pech'Up — Trouve les bons mots.</footer>
 
 <script>
-const SB_URL = "https://" + "mbcspolddoozbzctsbpj.supabase.co";
-const SB_KEY = "sb_publishable_98tNF7DAgh2J_VoZoZLwMg_FmZBP7Sz";
+const SUPABASE_URL = "https://mbcspolddoozbzctsbpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_98tNF7DAgh2J_VoZoZLwMg_FmZBP7Sz";
 
-const authBox = document.getElementById("authBox");
-const appCard = document.getElementById("appCard");
-const userBar = document.getElementById("userBar");
-const authMsg = document.getElementById("authMsg");
+const PAYMENT_BUCKET = "payment-proofs";
+const AI_FUNCTION = "pechup-ai";
+const ADMIN_FUNCTION = "admin-payment-review";
 
-function showUser(email) {
-  if (email) {
-    localStorage.setItem("pechup_user", email);
-    authBox.style.display = "none";
-    appCard.style.display = "block";
-    userBar.style.display = "block";
-    document.getElementById("userEmail").textContent = email;
-  } else {
-    localStorage.removeItem("pechup_user");
-    authBox.style.display = "block";
-    appCard.style.display = "none";
-    userBar.style.display = "none";
-  }
-}
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const savedUser = localStorage.getItem("pechup_user");
-if (savedUser) showUser(savedUser);
-
-async function authRequest(endpoint, email, password) {
-  const res = await fetch(SB_URL + "/auth/v1/" + endpoint, {
-    method: "POST",
-    headers: {
-      "apikey": SB_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ email: email, password: password })
-  });
-  return res.json();
-}
-
-document.getElementById("signupBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if (!email || password.length < 6) {
-    authMsg.textContent = "Entre un email et un mot de passe (6 caractères min).";
-    return;
-  }
-  authMsg.textContent = "Création du compte...";
-  try {
-    const data = await authRequest("signup", email, password);
-    if (data.error || data.msg || data.error_description) {
-      authMsg.textContent = "Erreur : " + (data.msg || data.error_description || data.error.message);
-    } else {
-      authMsg.textContent = "";
-      showUser(email);
-    }
-  } catch (e) {
-    authMsg.textContent = "Erreur réseau : " + e.message;
-  }
-};
-
-document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if (!email || !password) {
-    authMsg.textContent = "Remplis ton email et ton mot de passe.";
-    return;
-  }
-  authMsg.textContent = "Connexion en cours...";
-  try {
-    const data = await authRequest("token?grant_type=password", email, password);
-    if (data.access_token) {
-      authMsg.textContent = "";
-      showUser(email);
-    } else {
-      authMsg.textContent = "Erreur : " + (data.error_description || data.msg || "Email ou mot de passe incorrect (ou email non confirmé sur Supabase).");
-    }
-  } catch (e) {
-    authMsg.textContent = "Erreur réseau : " + e.message;
-  }
-};
-
-document.getElementById("logoutBtn").onclick = () => showUser(null);
-
-const imageInput = document.getElementById("imageInput");
-const preview = document.getElementById("preview");
-const removeButton = document.getElementById("removeButton");
-const analyzeButton = document.getElementById("analyzeButton");
-const statusText = document.getElementById("status");
-const result = document.getElementById("result");
+let currentUser = null;
+let currentRole = "user";
+let plans = [];
 let selectedImage = null;
 
-imageInput.onchange = function() {
-  const file = this.files[0];
-  if (!file) return;
-  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
-    statusText.textContent = "Format d'image non accepté.";
-    this.value = "";
+function showPage(page){
+  if(["assistant","generator","vip","account","admin"].includes(page) && !currentUser){
+    page="auth";
+  }
+  if(page==="admin" && currentRole!=="admin"){
+    alert("Accès réservé à l'administrateur.");
     return;
   }
-  if (file.size > 5 * 1024 * 1024) {
-    statusText.textContent = "Image trop volumineuse. Maximum 5 Mo.";
-    this.value = "";
-    return;
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll("nav button[data-page]").forEach(b=>{
+  b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+document.getElementById("accountButton").onclick=()=>showPage("account");
+document.getElementById("accountLogin").onclick=()=>showPage("auth");
+
+async function loadProfile(){
+  if(!currentUser)return;
+  const {data,error}=await db.from("profiles")
+    .select("email,role")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  currentRole=(!error && data && data.role==="admin")?"admin":"user";
+
+  document.getElementById("adminNav").classList.toggle("hidden",currentRole!=="admin");
+  document.getElementById("userEmail").textContent=currentUser.email||"Compte connecté";
+  document.getElementById("userRole").textContent=currentRole==="admin"?"Administrateur":"Utilisateur";
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("accountLogin").classList.add("hidden");
+}
+
+async function updateAuth(){
+  const {data}=await db.auth.getSession();
+  currentUser=data.session?.user||null;
+
+  if(currentUser){
+    await loadProfile();
+    await loadSubscription();
+    showPage("home");
+  }else{
+    currentRole="user";
+    document.getElementById("adminNav").classList.add("hidden");
+    document.getElementById("userEmail").textContent="Tu n'es pas connecté.";
+    document.getElementById("userRole").textContent="";
+    document.getElementById("vipStatus").textContent="";
+    document.getElementById("logoutBtn").classList.add("hidden");
+    document.getElementById("accountLogin").classList.remove("hidden");
   }
-  selectedImage = file;
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-  removeButton.style.display = "inline-block";
-  statusText.textContent = "";
-  result.style.display = "none";
+}
+
+document.getElementById("signupBtn").onclick=async()=>{
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const msg=document.getElementById("authStatus");
+  if(!email||password.length<6){msg.textContent="Entre un email et un mot de passe d'au moins 6 caractères.";return;}
+  msg.textContent="Création du compte...";
+  const {error}=await db.auth.signUp({email,password});
+  msg.textContent=error?error.message:"Compte créé. Vérifie ton email si une confirmation est demandée.";
 };
 
-removeButton.onclick = function() {
-  selectedImage = null;
-  imageInput.value = "";
-  preview.removeAttribute("src");
-  preview.style.display = "none";
-  removeButton.style.display = "none";
-  result.style.display = "none";
-  statusText.textContent = "Capture supprimée.";
+document.getElementById("loginBtn").onclick=async()=>{
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const msg=document.getElementById("authStatus");
+  msg.textContent="Connexion...";
+  const {error}=await db.auth.signInWithPassword({email,password});
+  msg.textContent=error?error.message:"Connexion réussie.";
+  if(!error)await updateAuth();
 };
 
-analyzeButton.onclick = function() {
-  if (!selectedImage) {
-    statusText.textContent = "Choisis d'abord une capture d'écran.";
+document.getElementById("googleBtn").onclick=async()=>{
+  const {error}=await db.auth.signInWithOAuth({
+    provider:"google",
+    options:{redirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error)document.getElementById("authStatus").textContent=error.message;
+};
+
+document.getElementById("logoutBtn").onclick=async()=>{
+  await db.auth.signOut();
+  await updateAuth();
+  showPage("home");
+};
+
+db.auth.onAuthStateChange(()=>setTimeout(updateAuth,0));
+
+async function loadPlans(){
+  const {data,error}=await db.from("plans")
+    .select("id,code,name,duration_days,price_xaf,active")
+    .eq("active",true)
+    .order("price_xaf");
+
+  if(error){
+    document.getElementById("plansContainer").textContent="Impossible de charger les formules.";
     return;
   }
-  result.style.display = "none";
-  statusText.textContent = "Capture prête. Le moteur d'intelligence artificielle doit encore être connecté.";
+  plans=data||[];
+  const container=document.getElementById("plansContainer");
+  const selector=document.getElementById("paymentPlan");
+  container.innerHTML="";
+  selector.innerHTML="";
+
+  plans.forEach(plan=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<h3>${escapeHTML(plan.name)}</h3>
+      <p class="muted">${plan.duration_days} jours</p>
+      <p class="price">${Number(plan.price_xaf).toLocaleString("fr-FR")} FCFA</p>
+      <button class="primary full">Choisir cette formule</button>`;
+    card.querySelector("button").onclick=()=>{
+      selector.value=plan.id;
+      showPage("vip");
+      document.getElementById("paymentCard").scrollIntoView({behavior:"smooth"});
+    };
+    container.appendChild(card);
+
+    const option=document.createElement("option");
+    option.value=plan.id;
+    option.textContent=plan.name+" — "+plan.duration_days+" jours — "+plan.price_xaf+" FCFA";
+    selector.appendChild(option);
+  });
+}
+
+async function loadSubscription(){
+  const el=document.getElementById("vipStatus");
+  if(!currentUser)return;
+  const {data,error}=await db.from("subscriptions")
+    .select("status,ends_at")
+    .eq("user_id",currentUser.id)
+    .eq("status","active")
+    .order("ends_at",{ascending:false})
+    .limit(1);
+
+  if(error){el.textContent="Statut VIP indisponible.";return;}
+  const sub=data?.[0];
+  if(sub && new Date(sub.ends_at)>new Date()){
+    el.textContent="Abonnement actif jusqu'au "+new Date(sub.ends_at).toLocaleDateString("fr-FR");
+  }else{
+    el.textContent="Tu utilises actuellement la formule gratuite.";
+  }
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+const imageInput=document.getElementById("imageInput");
+imageInput.onchange=()=>{
+  const file=imageInput.files[0];
+  if(!file)return;
+  const status=document.getElementById("aiStatus");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    status.textContent="Format non accepté.";return;
+  }
+  if(file.size>5*1024*1024){
+    status.textContent="Image trop volumineuse. Maximum 5 Mo.";return;
+  }
+  selectedImage=file;
+  const preview=document.getElementById("preview");
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+  status.textContent="Capture prête.";
 };
-</script>
-</body>
-</html>
+
+async function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).split(",")[1]);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function callAI(payload){
+  const {data,error}=await db.functions.invoke(AI_FUNCTION,{body:payload});
+  if(error)throw new Error(error.message||"Erreur de connexion à l'IA.");
+  return data;
+}
+
+function displayAnswers(target,answers){
+  target.innerHTML="";
+  (answers||[]).slice(0,3).forEach((answer,i)=>{
+    const text=typeof answer==="string"?answer:answer.text;
+    const box=document.createElement("div");
+    box.className="answer";
+    const p=document.createElement("p");
+    p.textContent=(i+1)+". "+text;
+    const btn=document.createElement("button");
+    btn.textContent="Copier la réponse";
+    btn.onclick=async()=>{
+      await navigator.clipboard.writeText(text);
+      btn.textContent="Copié !";
+    };
+    box.append(p,btn);
+    target.appendChild(box);
+  });
+}
+
+document.getElementById("analyzeBtn").onclick=async()=>{
+  if(!currentUser){showPage("auth");return;}
+  if(!selectedImage){document.getElementById("aiStatus").textContent="Choisis d'abord une capture.";return;}
+  const status=document.getElementById("aiStatus");
+  status.textContent="Analyse en cours...";
+  try{
+    const image=await fileToBase64(selectedImage);
+    const data=await callAI({
+      action:"analyze_screenshot",
+      image_base64:image,
+      mime_type:selectedImage.type,
+      tone:document.getElementById("tone").value
+    });
+    displayAnswers(document.getElementById("aiResults"),data.answers);
+    status.textContent="Analyse terminée.";
+  }catch(e){status.textContent="L'IA n'est pas encore configurée côté serveur : "+e.message;}
+};
+
+document.getElementById("generateBtn").onclick=async()=>{
+  const situation=document.getElementById("situation").value.trim();
+  const status=document.getElementById("generatorStatus");
+  if(!situation){status.textContent="Décris d'abord ta situation.";return;}
+  status.textContent="Génération en cours...";
+  try{
+    const data=await callAI({
+      action:"generate_message",
+      situation,
+      objective:document.getElementById("objective").value,
+      tone:document.getElementById("generatorTone").value
+    });
+    displayAnswers(document.getElementById("generatorResults"),data.answers);
+    status.textContent="Propositions générées.";
+  }catch(e){status.textContent="Le moteur IA doit encore être configuré côté serveur : "+e.message;}
+};
+
+document.getElementById("paymentBtn").onclick=async()=>{
+  const status=document.getElementById("paymentStatus");
+  if(!currentUser){showPage("auth");return;}
+  const planId=document.getElementById("paymentPlan").value;
+  const reference=document.getElementById("transactionRef").value.trim();
+  const file=document.getElementById("paymentProof").files[0];
+  const plan=plans.find(p=>p.id===planId);
+
+  if(!plan||!reference||!file){status.textContent="Choisis une formule, indique la référence et ajoute la preuve.";return;}
+  status.textContent="Envoi de la preuve...";
+  try{
+    const path=currentUser.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const {error:uploadError}=await db.storage.from(PAYMENT_BUCKET).upload(path,file);
+    if(uploadError)throw uploadError;
+
+    const {error}=await db.from("payment_requests").insert({
+      user_id:currentUser.id,
+      plan_id:plan.id,
+      amount_xaf:plan.price_xaf,
+      transaction_reference:reference,
+      proof_path:path,
+      status:"pending"
+    });
+    if(error)throw error;
+    status.textContent="Demande envoyée. Elle attend la validation de l'administrateur.";
+  }catch(e){status.textContent="Erreur : "+e.message+". Vérifie la configuration du stockage et les autorisations Supabase.";}
+};
+
+document.getElementById("refreshAdmin").onclick=loadAdmin;
+
+async function loadAdmin()
